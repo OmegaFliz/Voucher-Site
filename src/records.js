@@ -1,0 +1,168 @@
+import {
+  createRecordForm,
+  productSelect,
+  quantity,
+  recordGroup,
+  recordRowTemplate,
+  totalCost,
+} from "./selectors";
+import { products } from "./states";
+import { v4 as uuidv4 } from "uuid";
+import Swal from "sweetalert2";
+
+export const createRecordFormHandler = (event) => {
+  event.preventDefault();
+
+  const formData = new FormData(createRecordForm);
+  //   console.log(formData.get("product_select"));
+  //   console.log(formData.get("quantity"));
+
+  const currentProduct = products.find(
+    ({ id }) => id == formData.get("product_select")
+  );
+
+  const isExistedRecord = document.querySelector(
+    `[product-id = '${currentProduct.id}']`
+  );
+
+  if (isExistedRecord == null) {
+    recordGroup.append(
+      createRecordRow(currentProduct, formData.get("quantity"))
+    );
+  } else {
+    Swal.fire({
+      title: `Are you sure to add ${currentProduct.name}`,
+      text: "You won't be able to revert this!",
+      icon: "question",
+      showCancelButton: true,
+      confirmButtonColor: "#3085d6",
+      cancelButtonColor: "#d33",
+      confirmButtonText: "Yes, add it!",
+    }).then((result) => {
+      if (result.isConfirmed) {
+        updateRecordQuantity(
+          isExistedRecord.getAttribute("row-id"),
+          parseInt(formData.get("quantity"))
+        );
+      }
+    });
+  }
+
+  createRecordForm.reset();
+};
+
+export const createRecordRow = ({ id, name, price }, quantity) => {
+  const recordRow = recordRowTemplate.content.cloneNode(true);
+  const recordProductName = recordRow.querySelector(".record-product-name");
+  const recordProductPrice = recordRow.querySelector(".record-product-price");
+  const recordQuantity = recordRow.querySelector(".record-quantity");
+  const recordCost = recordRow.querySelector(".record-cost");
+  const currentRecordRow = recordRow.querySelector(".record-row");
+
+  currentRecordRow.setAttribute("product-id", id);
+  currentRecordRow.setAttribute("row-id", uuidv4());
+
+  recordProductName.innerText = name;
+  recordProductPrice.innerText = price;
+  recordQuantity.innerText = quantity;
+  recordCost.innerText = price * quantity;
+
+  return recordRow;
+};
+
+export const calculateRecordTotal = () => {
+  let total = 0;
+
+  recordGroup
+    .querySelectorAll(".record-cost")
+    .forEach((el) => (total += parseFloat(el.innerText)));
+
+  return total;
+};
+
+export const removeRecordRow = (rowId) => {
+  Swal.fire({
+    title: "Are you sure?",
+    text: "You won't be able to revert this!",
+    icon: "warning",
+    showCancelButton: true,
+    confirmButtonColor: "#3085d6",
+    cancelButtonColor: "#d33",
+    confirmButtonText: "Yes, delete it!",
+  }).then((result) => {
+    if (result.isConfirmed) {
+      document.querySelector(`[row-id = '${rowId}']`).remove();
+    }
+  });
+};
+
+// export const quantityAdd = (rowId) => {
+//   const currentRecordRow = document.querySelector(`[row-id = '${rowId}']`);
+//   const recordProductPrice = currentRecordRow.querySelector(
+//     ".record-product-price"
+//   );
+//   const recordQuantity = currentRecordRow.querySelector(".record-quantity");
+//   const recordCost = currentRecordRow.querySelector(".record-cost");
+
+//   recordQuantity.innerText = parseInt(recordQuantity.innerText) + 1;
+//   recordCost.innerText =
+//     recordQuantity.innerText * recordProductPrice.innerText;
+// };
+
+// export const quantitySub = (rowId) => {
+//   const currentRecordRow = document.querySelector(`[row-id = '${rowId}']`);
+//   const recordProductPrice = currentRecordRow.querySelector(
+//     ".record-product-price"
+//   );
+//   const recordQuantity = currentRecordRow.querySelector(".record-quantity");
+//   const recordCost = currentRecordRow.querySelector(".record-cost");
+
+//   if (recordQuantity.innerText > 1) {
+//     recordQuantity.innerText = parseInt(recordQuantity.innerText) - 1;
+//     recordCost.innerText =
+//       recordQuantity.innerText * recordProductPrice.innerText;
+//   }
+// };
+
+export const updateRecordQuantity = (rowId, newQuantity) => {
+  const currentRecordRow = document.querySelector(`[row-id = '${rowId}']`);
+  const recordProductPrice = currentRecordRow.querySelector(
+    ".record-product-price"
+  );
+  const recordQuantity = currentRecordRow.querySelector(".record-quantity");
+  const recordCost = currentRecordRow.querySelector(".record-cost");
+
+  if (newQuantity > 0 || recordQuantity.innerText > 1) {
+    recordQuantity.innerText = parseInt(recordQuantity.innerText) + newQuantity;
+    recordCost.innerText =
+      recordQuantity.innerText * recordProductPrice.innerText;
+  }
+};
+
+export const recordGroupHandler = (event) => {
+  if (event.target.classList.contains("record-remove")) {
+    const currentRow = event.target.closest(".record-row");
+    removeRecordRow(currentRow.getAttribute("row-id"));
+  } else if (event.target.classList.contains("quantity-add")) {
+    const currentRow = event.target.closest(".record-row");
+    updateRecordQuantity(currentRow.getAttribute("row-id"), 1);
+  } else if (event.target.classList.contains("quantity-sub")) {
+    const currentRow = event.target.closest(".record-row");
+    updateRecordQuantity(currentRow.getAttribute("row-id"), -1);
+  }
+};
+
+export const recordObserver = () => {
+  const observerOptions = {
+    childList: true,
+    subtree: true,
+  };
+
+  const updateTotal = () => {
+    const total = calculateRecordTotal();
+    totalCost.innerText = total;
+  };
+
+  const observer = new MutationObserver(updateTotal);
+  observer.observe(recordGroup, observerOptions);
+};

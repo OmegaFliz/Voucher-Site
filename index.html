@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Invoice App</title>
+  </head>
+  <body>
+    <main id="app" class="max-w-[1300px] mx-auto flex flex-col h-screen p-5">
+      <header class="">
+        <div class="">
+          <div class="py-2">
+            <h1 class="font-san font-bold text-3xl">Global Bazaar</h1>
+            <p class="text-blue-500">The voucher</p>
+          </div>
+        </div>
+      </header>
+      <section class="">
+        <div class="container shadow-md block print:hidden">
+          <form id="createRecordForm">
+            <div class="grid grid-cols-4 gap-3 bg-blue-50 p-5 rounded-lg">
+              <div class="col-span-2">
+                <select
+                  required
+                  id="productSelect"
+                  name="product_select"
+                  class="bg-white h-full border border-gray-300 text-gray-900 text-sm rounded-sm focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5"
+                >
+                  <option value="">Select a product</option>
+                </select>
+              </div>
+              <div class="col-span-1">
+                <input
+                  type="number"
+                  id="quantity"
+                  name="quantity"
+                  required
+                  class="bg-white h-full border border-gray-300 text-gray-900 text-sm rounded-sm focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5"
+                />
+              </div>
+              <div class="col-span-1">
+                <button
+                  type="submit"
+                  class="text-white w-full h-full bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-sm rounded-sm text-sm px-5 py-2.5 me-2 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800"
+                >
+                  Add Record
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+        <div class="container mt-5">
+          <div class="relative overflow-x-auto shadow-lg sm:rounded-lg">
+            <table
+              class="w-full text-sm text-left rtl:text-right text-gray-500"
+            >
+              <thead class="text-xs text-gray-700 uppercase bg-gray-50">
+                <tr>
+                  <th scope="col" class="px-6 py-3">Product name</th>
+                  <th scope="col" class="px-6 py-3 text-end">Price</th>
+                  <th scope="col" class="px-6 py-3 text-end">Quantity</th>
+                  <th scope="col" class="px-6 py-3 text-end">Cost</th>
+                  <th scope="col" class="px-6 py-3 text-end table-cell print:hidden">Action</th>
+                </tr>
+              </thead>
+              <tbody id="recordGroup">
+                <tr
+                  class="hidden last:table-row odd:bg-white odd:hover:bg-blue-100 odd:hover:text-blue-500 even:bg-gray-50 border-b even:hover:bg-blue-200 even:hover:text-gray-900 border-gray-200"
+                >
+                  <th
+                    scope="row"
+                    colspan="5"
+                    class="px-6 py-4 text-center text-lg font-bold text-gray-900 whitespace-nowrap"
+                  >
+                    There is no record...
+                  </th>
+                </tr>
+              </tbody>
+              <tfoot>
+                <tr
+                  class="record-row odd:bg-white even:bg-gray-50 border-b border-gray-200"
+                >
+                  <th
+                    scope="row"
+                    colspan="3"
+                    class="text-center record-product-name text-xl px-6 py-4 font-medium text-gray-900 whitespace-nowrap"
+                  >
+                    Total
+                  </th>
+                  <td
+                    colspan="2"
+                    class="text-blue-500 text-lg font-bold record-product-price px-6 py-4 text-start"
+                  >
+                    <span id="totalCost"></span> mmk
+                  </td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+          <p class="hidden print:block mt-16 text-center">ဝယ်ယူအားပေးမှုကို ကျေးဇူးတင်ပါသည်။</p>
+        </div>
+      </section>
+      <section
+        id="sidebar"
+        class="w-[420px] bg-white h-screen fixed right-0 shadow-sm translate-x-full"
+      >
+        <div class="py-2 px-4">
+          <div class="flex justify-between items-start">
+            <div class="mb-3">
+              <h1 class="font-san font-bold text-3xl">Global Bazaar</h1>
+              <p class="text-blue-500">Available Products</p>
+            </div>
+            <button id="closeSideBarBtn" class="me-2 font-bold text-xl">
+              X
+            </button>
+          </div>
+          <div class="flex flex-col gap-4" id="productGroup"></div>
+
+          <div class="bg-blue-100 p-3 rounded-lg mt-5">
+            <form action="">
+              <div class="grid gap-3 grid-cols-3 grid-rows-2">
+                <div class="col-span-3">
+                  <label for="" class="text-sm ms-1 text-blue-500"
+                    >Add New Product</label
+                  >
+                  <input
+                    id="newProductName"
+                    name="new_product_name"
+                    type="text"
+                    class="bg-white border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5"
+                  />
+                </div>
+                <div class="col-span-2">
+                  <label for="" class="text-sm ms-1 text-blue-500"
+                    >Product Price</label
+                  >
+                  <input
+                    id="newProductPrice"
+                    name="new_product_price"
+                    type="number"
+                    class="bg-white border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5"
+                  />
+                </div>
+                <div class="col-span-1">
+                  <button
+                    id="addNewProductBtn"
+                    type="button"
+                    class="text-white w-full h-10 mt-6 bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-sm rounded-lg text-sm px-5 py-2.5 me-2 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800"
+                  >
+                    Add
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+      <footer class="mt-auto">
+        <div class="container">
+          <div class="flex justify-end pb-3 print:hidden">
+            <button
+              id="manageInventoryBtn"
+              type="button"
+              class="py-2.5 px-5 me-2 mb-2 text-xs font-medium text-gray-900 focus:outline-none rounded-sm border border-gray-200 hover:bg-gray-100 hover:text-blue-700 focus:ring-4 focus:ring-gray-100 dark:focus:ring-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:border-gray-600 dark:hover:text-white dark:hover:bg-gray-700"
+            >
+              Manage Inventory
+            </button>
+            <button
+              type="button"
+              id="checkout"
+              class="hover:text-white w-[100px] bg-blue-700 text-gray-200 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-sm text-xs px-5 py-2.5 me-2 mb-2 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800"
+            >
+              Checkout
+            </button>
+          </div>
+        </div>
+      </footer>
+      <template id="productCardTemplate">
+        <div class="product-card border rounded-lg p-3 flex justify-between">
+          <h3 class="product-name"></h3>
+          <p><span class="product-price"></span> mmk</p>
+        </div>
+      </template>
+      <template id="recordRowTemplate">
+        <tr
+          class="record-row odd:bg-white even:bg-gray-50 border-b border-gray-200"
+        >
+          <th
+            scope="row"
+            class="record-product-name px-6 py-4 font-medium text-gray-900 whitespace-nowrap"
+          >
+            Apple
+          </th>
+          <td class="record-product-price px-6 py-4 text-end">$200</td>
+          <td class="px-6 py-4 text-end">
+            <button class="quantity-sub active:scale-90 p-0.5 border-2 rounded-full border-blue-500 text-blue-500 shadow-sm inline-block print:hidden">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke-width="1.5"
+                stroke="currentColor"
+                class="size-4 pointer-events-none "
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M5 12h14"
+                />
+              </svg>
+            </button>
+            <span
+              class="record-quantity w-5 text-lg inline-block justify-center me-2"
+              >0</span
+            >
+            <button class="quantity-add active:scale-90 p-0.5 border-2 rounded-full border-blue-500 text-blue-500 shadow-sm inline-block print:hidden">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke-width="1.5"
+                stroke="currentColor"
+                class="size-4 pointer-events-none "
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M12 4.5v15m7.5-7.5h-15"
+                />
+              </svg>
+            </button>
+          </td>
+          <td class="record-cost px-6 py-4 text-end">$400</td>
+          <td class="px-6 py-4 text-end table-cell print:hidden">
+            <button
+              class="record-remove font-medium text-blue-600 dark:text-blue-500 hover:underline"
+            >
+              Remove
+            </button>
+          </td>
+        </tr>
+      </template>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
